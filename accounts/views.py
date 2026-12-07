@@ -53,6 +53,21 @@ def login_view(request):
         return redirect('homecare:home')
 
     form = AuthenticationForm(request, data=request.POST or None)
+
+    # Style the login fields
+    form.fields['username'].widget.attrs.update({
+        'class': 'form-control',
+        'placeholder': 'Enter your username',
+        'autocomplete': 'username',
+    })
+
+    form.fields['password'].widget.attrs.update({
+        'class': 'form-control',
+        'placeholder': 'Enter your password',
+        'autocomplete': 'current-password',
+        'id': 'id_password',
+    })
+
     if request.method == 'POST' and form.is_valid():
         user = form.get_user()
         login(request, user)
