@@ -1,11 +1,292 @@
+
 {% extends 'base.html' %}
+{% load static %}
+
 {% block content %}
-<div class="container mt-5">
-    <h3>Request Access to DuxtHealth</h3>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn btn-primary">Submit Request</button>
-    </form>
-</div>
+
+<style>
+/* ======================================
+   DUXTHEALTH SIGNUP PAGE
+====================================== */
+
+.auth-section {
+    min-height: 650px;
+    padding: 65px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f2f8f8;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 590px;
+    background: #ffffff;
+    padding: 42px;
+    border-radius: 18px;
+    border: 1px solid #e5eeee;
+    box-shadow: 0 12px 40px rgba(0, 70, 65, 0.08);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.auth-logo-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 17px;
+    border-radius: 16px;
+    background: #e4f4f1;
+    color: #087b72;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.auth-logo-icon svg {
+    width: 30px;
+    height: 30px;
+}
+
+.auth-title {
+    color: #075e59;
+    font-size: 27px;
+    font-weight: 750;
+    margin-bottom: 9px;
+}
+
+.auth-subtitle {
+    color: #718080;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Form fields */
+
+.auth-form p {
+    margin-bottom: 20px;
+}
+
+.auth-form label {
+    display: block;
+    color: #263f40;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.auth-form input,
+.auth-form select,
+.auth-form textarea {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    min-height: 48px;
+    border: 1px solid #d8e3e3;
+    border-radius: 8px;
+    background: #fbfdfd;
+    color: #263f40;
+    font-size: 14px;
+    transition: all 0.25s ease;
+    box-sizing: border-box;
+}
+
+.auth-form textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.auth-form input:focus,
+.auth-form select:focus,
+.auth-form textarea:focus {
+    outline: none;
+    border-color: #087b72;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(8, 123, 114, 0.10);
+}
+
+.auth-form ul {
+    padding-left: 20px;
+    color: #718080;
+    font-size: 12px;
+}
+
+/* Help and error messages */
+
+.auth-form .helptext {
+    display: block;
+    color: #7b8989;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.auth-error {
+    display: block;
+    color: #c0392b;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.auth-alert {
+    padding: 12px 15px;
+    background: #fff1f0;
+    border: 1px solid #f2cccc;
+    border-radius: 8px;
+    color: #b42318;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+/* Button */
+
+.auth-submit {
+    width: 100%;
+    height: 50px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #087b65, #075c57);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.auth-submit:hover {
+    background: linear-gradient(135deg, #066a58, #044b48);
+    box-shadow: 0 6px 16px rgba(0, 90, 80, 0.18);
+    transform: translateY(-1px);
+}
+
+.auth-divider {
+    height: 1px;
+    background: #e9eeee;
+    margin: 27px 0 20px;
+}
+
+.auth-footer {
+    text-align: center;
+    color: #718080;
+    font-size: 14px;
+    margin: 0;
+}
+
+.auth-footer a {
+    color: #087bdb;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+/* Mobile */
+
+@media (max-width: 576px) {
+    .auth-section {
+        padding: 35px 14px;
+    }
+
+    .auth-card {
+        padding: 30px 22px;
+    }
+
+    .auth-title {
+        font-size: 23px;
+    }
+}
+</style>
+
+
+<section class="auth-section">
+
+    <div class="auth-card">
+
+        <div class="auth-header">
+
+            <div class="auth-logo-icon">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+                    <path d="M12 8v8M8 12h8"/>
+                </svg>
+            </div>
+
+            <h3 class="auth-title">
+                Request Access
+            </h3>
+
+            <p class="auth-subtitle">
+                Join DuxtHealth and become part of our connected healthcare platform.
+                Submit your details below to request access.
+            </p>
+
+        </div>
+
+
+        <form method="post" class="auth-form">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="auth-alert">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+
+                <p>
+
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="helptext">
+                            {{ field.help_text|safe }}
+                        </small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <small class="auth-error">
+                            {{ error }}
+                        </small>
+                    {% endfor %}
+
+                </p>
+
+            {% endfor %}
+
+
+            <button type="submit" class="auth-submit">
+                Submit Access Request
+            </button>
+
+        </form>
+
+
+        <div class="auth-divider"></div>
+
+
+        <p class="auth-footer">
+            Already have an account?
+            <a href="{% url 'login' %}">
+                Sign in here
+            </a>
+        </p>
+
+    </div>
+
+</section>
+
 {% endblock %}
