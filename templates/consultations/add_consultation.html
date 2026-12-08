@@ -1,4 +1,7 @@
+
 {% extends 'base.html' %}
+
+{% block title %}Add Consultation | DuxtHealth{% endblock %}
 
 {% block content %}
 
@@ -8,46 +11,55 @@
   ======================= */
 
   .form-card {
-    max-width: 640px;
+    max-width: 720px;
     margin: 40px auto;
-    padding: 28px;
+    padding: 30px;
     background: #ffffff;
-    border-radius: 14px;
+    border-radius: 16px;
     box-shadow: 0 12px 30px rgba(0,0,0,.08);
   }
 
   .form-card h2 {
     text-align: center;
-    margin-bottom: 24px;
-    font-weight: 700;
+    margin-bottom: 8px;
+    font-weight: 800;
     color: var(--duxt-primary);
   }
 
-  .form-card form > div {
-    margin-bottom: 18px;
+  .form-subtitle {
+    text-align: center;
+    color: #6b7280;
+    font-size: .9rem;
+    margin-bottom: 28px;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
   }
 
   .form-card label {
     font-weight: 600;
-    margin-bottom: 6px;
+    margin-bottom: 7px;
     display: block;
     color: var(--duxt-dark);
-    font-size: 0.95rem;
+    font-size: .95rem;
   }
 
   .form-card input,
   .form-card textarea,
   .form-card select {
     width: 100%;
-    padding: 10px 12px;
+    padding: 11px 13px;
     border: 1px solid #d1d5db;
     border-radius: 8px;
-    font-size: 0.95rem;
+    font-size: .95rem;
+    background: #ffffff;
     transition: border-color .2s ease, box-shadow .2s ease;
   }
 
   .form-card textarea {
     resize: vertical;
+    min-height: 110px;
   }
 
   .form-card input:focus,
@@ -58,14 +70,32 @@
     box-shadow: 0 0 0 3px rgba(14,111,108,.15);
   }
 
-  /* Submit button */
+  .form-help {
+    color: #6b7280;
+    font-size: .82rem;
+    margin-top: 5px;
+  }
+
+  .required-mark {
+    color: #dc3545;
+  }
+
+  .section-heading {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--duxt-primary);
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 9px;
+    margin: 25px 0 18px;
+  }
+
   .btn-duxt {
     display: block;
     width: 100%;
-    padding: 12px;
+    padding: 13px;
     background: linear-gradient(135deg, var(--duxt-primary), #0b5c59);
     color: #ffffff;
-    font-weight: 600;
+    font-weight: 700;
     border: none;
     border-radius: 10px;
     cursor: pointer;
@@ -75,16 +105,19 @@
   .btn-duxt:hover {
     transform: translateY(-1px);
     box-shadow: 0 8px 20px rgba(0,0,0,.12);
+    color: #ffffff;
   }
 
-  /* Navigation links */
   .form-nav {
     text-align: center;
     margin-top: 26px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
   }
 
   .form-nav a {
-    margin: 0 10px;
     text-decoration: none;
     font-weight: 500;
     color: var(--duxt-primary);
@@ -93,55 +126,204 @@
   .form-nav a:hover {
     text-decoration: underline;
   }
+
+  .alert-error {
+    background: #f8d7da;
+    color: #842029;
+    border: 1px solid #f5c2c7;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+  }
+
+  @media(max-width: 576px) {
+    .form-card {
+      margin: 20px 12px;
+      padding: 20px;
+    }
+
+    .form-card h2 {
+      font-size: 1.4rem;
+    }
+  }
 </style>
 
-<div class="form-card">
-  <h2>Add New Consultation</h2>
 
-  <form method="post">
-    {% csrf_token %}
+<div class="container">
 
-    <div>
-      <label for="id_patient">Patient</label>
-      {{ form.patient }}
+  <div class="form-card">
+
+    <!-- HEADER -->
+    <h2>📋 Add New Consultation</h2>
+
+    <p class="form-subtitle">
+      Record a patient's consultation and clinical assessment.
+    </p>
+
+
+    <!-- FORM ERRORS -->
+    {% if form.errors %}
+      <div class="alert-error">
+
+        <strong>Please correct the following errors:</strong>
+
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+          {% for error in field.errors %}
+            <div>
+              <strong>{{ field.label }}:</strong> {{ error }}
+            </div>
+          {% endfor %}
+        {% endfor %}
+
+      </div>
+    {% endif %}
+
+
+    <!-- CONSULTATION FORM -->
+    <form method="post">
+
+      {% csrf_token %}
+
+
+      <!-- PATIENT INFORMATION -->
+      <h5 class="section-heading">
+        👤 Patient Information
+      </h5>
+
+
+      <div class="form-group">
+
+        <label for="{{ form.patient.id_for_label }}">
+          Patient <span class="required-mark">*</span>
+        </label>
+
+        {{ form.patient }}
+
+        <div class="form-help">
+          Select the patient receiving the consultation.
+        </div>
+
+      </div>
+
+
+      <!-- OUTREACH -->
+      {% if form.outreach %}
+
+        <div class="form-group">
+
+          <label for="{{ form.outreach.id_for_label }}">
+            Outreach Event
+          </label>
+
+          {{ form.outreach }}
+
+          <div class="form-help">
+            Select the outreach event if this consultation
+            is associated with an outreach.
+          </div>
+
+        </div>
+
+      {% endif %}
+
+
+      <!-- CLINICAL INFORMATION -->
+      <h5 class="section-heading">
+        🩺 Clinical Information
+      </h5>
+
+
+      <div class="form-group">
+
+        <label for="{{ form.notes.id_for_label }}">
+          Clinical Notes <span class="required-mark">*</span>
+        </label>
+
+        {{ form.notes }}
+
+        <div class="form-help">
+          Record relevant consultation findings and observations.
+        </div>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="{{ form.diagnosis.id_for_label }}">
+          Diagnosis <span class="required-mark">*</span>
+        </label>
+
+        {{ form.diagnosis }}
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="{{ form.prescription.id_for_label }}">
+          Prescription / Treatment
+        </label>
+
+        {{ form.prescription }}
+
+        <div class="form-help">
+          Record prescribed medication or treatment where applicable.
+        </div>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="{{ form.referred_to.id_for_label }}">
+          Referred To
+        </label>
+
+        {{ form.referred_to }}
+
+        <div class="form-help">
+          Enter the facility, specialist or service to which the
+          patient is referred, if applicable.
+        </div>
+
+      </div>
+
+
+      <!-- SUBMIT -->
+      <button type="submit" class="btn-duxt">
+        <i class="bi bi-save"></i>
+        Save Consultation
+      </button>
+
+    </form>
+
+
+    <!-- NAVIGATION -->
+    <div class="form-nav">
+
+      <a href="{% url 'home' %}">
+        🏠 Home
+      </a>
+
+      <a href="{% url 'patient_list' %}">
+        👤 Patients
+      </a>
+
+      <a href="{% url 'vitals_list' %}">
+        🩺 Vitals
+      </a>
+
+      <a href="{% url 'consultation_list' %}">
+        📋 Consultations
+      </a>
+
     </div>
 
-    <div>
-      <label for="id_doctor">Doctor</label>
-      {{ form.doctor }}
-    </div>
-
-    <div>
-      <label for="id_notes">Notes</label>
-      {{ form.notes }}
-    </div>
-
-    <div>
-      <label for="id_diagnosis">Diagnosis</label>
-      {{ form.diagnosis }}
-    </div>
-
-    <div>
-      <label for="id_treatment">Treatment</label>
-      {{ form.treatment }}
-    </div>
-
-    <div>
-      <label for="id_follow_up_date">Follow-up Date</label>
-      {{ form.follow_up_date }}
-    </div>
-
-    <button type="submit" class="btn-duxt">
-      Save Consultation
-    </button>
-  </form>
-
-  <div class="form-nav">
-    <a href="{% url 'home' %}">🏠 Home</a>
-    <a href="{% url 'patient_list' %}">👤 Patients</a>
-    <a href="{% url 'vitals_list' %}">🩺 Vitals</a>
-    <a href="{% url 'consultation_list' %}">📋 Consultations</a>
   </div>
+
 </div>
 
 {% endblock %}
