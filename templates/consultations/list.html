@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 
 {% block title %}Consultation Records | DuxtHealth{% endblock %}
@@ -19,10 +20,23 @@
   .records-card h2 {
     font-weight: 700;
     color: var(--duxt-primary);
+    margin-bottom: 8px;
+  }
+
+  .records-subtitle {
+    color: #6b7280;
+    font-size: 0.9rem;
     margin-bottom: 24px;
   }
 
-  /* Table */
+  .records-count {
+    background: rgba(14,111,108,.1);
+    color: var(--duxt-primary);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-weight: 600;
+  }
+
   .records-table {
     border-radius: 12px;
     overflow: hidden;
@@ -35,68 +49,280 @@
 
   .records-table th {
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     border: none;
+    white-space: nowrap;
+    padding: 15px 12px;
   }
 
   .records-table td {
-    vertical-align: middle;
-    font-size: 0.95rem;
+    vertical-align: top;
+    font-size: 0.9rem;
     border-color: #e5e7eb;
+    padding: 14px 12px;
   }
 
   .records-table tbody tr:hover {
     background-color: rgba(14,111,108,.06);
   }
 
-  /* Empty state */
+  .patient-name {
+    font-weight: 700;
+    color: var(--duxt-dark);
+  }
+
+  .record-text {
+    min-width: 150px;
+    max-width: 300px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .outreach-label {
+    display: inline-block;
+    background: rgba(14,111,108,.1);
+    color: var(--duxt-primary);
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .consultant-name {
+    font-weight: 600;
+  }
+
+  .record-date {
+    white-space: nowrap;
+    color: #6b7280;
+    font-size: 0.85rem;
+  }
+
   .empty-state {
-    padding: 40px 0;
+    padding: 40px 0 !important;
     font-style: italic;
     color: #6b7280;
+    text-align: center;
+  }
+
+  @media (max-width: 768px) {
+    .records-card {
+      padding: 16px;
+    }
+
+    .records-card h2 {
+      font-size: 1.4rem;
+    }
+  }
+
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+
+    .records-card {
+      box-shadow: none;
+    }
   }
 </style>
 
-<div class="container my-5">
+
+<div class="container-fluid my-5">
+
   <div class="records-card">
 
-    <h2 class="text-center">📋 Consultation Records</h2>
+    <!-- HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
 
+      <div>
+        <h2>📋 Consultation Records</h2>
+
+        <p class="records-subtitle mb-0">
+          View and review patient consultation records.
+        </p>
+      </div>
+
+      <div class="no-print">
+        <a href="{% url 'add_consultation' %}"
+           class="btn btn-primary">
+          <i class="bi bi-plus-circle"></i>
+          New Consultation
+        </a>
+
+        <button onclick="window.print()"
+                class="btn btn-outline-secondary">
+          <i class="bi bi-printer"></i>
+          Print
+        </button>
+      </div>
+
+    </div>
+
+
+    <!-- RECORD COUNT -->
+    <div class="records-count mb-4">
+      Total Consultation Records:
+      {{ consultations|length }}
+    </div>
+
+
+    <!-- TABLE -->
     <div class="table-responsive records-table">
+
       <table class="table table-hover mb-0">
+
         <thead>
           <tr>
+            <th>#</th>
             <th>Patient</th>
             <th>Diagnosis</th>
+            <th>Clinical Notes</th>
             <th>Prescription</th>
+            <th>Referral</th>
+            <th>Outreach Event</th>
             <th>Created</th>
             <th>Consultant</th>
           </tr>
         </thead>
 
+
         <tbody>
+
           {% for consultation in consultations %}
+
             <tr>
-              <td>{{ consultation.patient }}</td>
-              <td>{{ consultation.diagnosis }}</td>
-              <td>{{ consultation.prescription }}</td>
-              <td>{{ consultation.created_at|date:"Y-m-d H:i" }}</td>
-              <td>{{ consultation.created_by }}</td>
+
+              <!-- NUMBER -->
+              <td>
+                {{ forloop.counter }}
+              </td>
+
+
+              <!-- PATIENT -->
+              <td>
+                <div class="patient-name">
+                  {{ consultation.patient.full_name }}
+                </div>
+
+                <small class="text-muted">
+                  Patient ID: {{ consultation.patient.id }}
+                </small>
+              </td>
+
+
+              <!-- DIAGNOSIS -->
+              <td>
+                <div class="record-text">
+                  {{ consultation.diagnosis|default:"Not recorded"|linebreaksbr }}
+                </div>
+              </td>
+
+
+              <!-- NOTES -->
+              <td>
+                <div class="record-text">
+                  {{ consultation.notes|default:"Not recorded"|linebreaksbr }}
+                </div>
+              </td>
+
+
+              <!-- PRESCRIPTION -->
+              <td>
+                <div class="record-text">
+                  {{ consultation.prescription|default:"None"|linebreaksbr }}
+                </div>
+              </td>
+
+
+              <!-- REFERRAL -->
+              <td>
+                {% if consultation.referred_to %}
+                  {{ consultation.referred_to }}
+                {% else %}
+                  <span class="text-muted">None</span>
+                {% endif %}
+              </td>
+
+
+              <!-- OUTREACH -->
+              <td>
+
+                {% if consultation.outreach %}
+
+                  <span class="outreach-label">
+                    {{ consultation.outreach.location }}
+                  </span>
+
+                  <br>
+
+                  <small class="text-muted">
+                    {{ consultation.outreach.date|date:"d M Y" }}
+                  </small>
+
+                {% else %}
+
+                  <span class="text-muted">
+                    Not linked to an outreach
+                  </span>
+
+                {% endif %}
+
+              </td>
+
+
+              <!-- DATE -->
+              <td>
+                <div class="record-date">
+                  {{ consultation.created_at|date:"d M Y" }}
+                  <br>
+                  {{ consultation.created_at|date:"h:i A" }}
+                </div>
+              </td>
+
+
+              <!-- CONSULTANT -->
+              <td>
+                {% if consultation.created_by %}
+                  <span class="consultant-name">
+                    {{ consultation.created_by.get_full_name|default:consultation.created_by.username }}
+                  </span>
+                {% else %}
+                  <span class="text-muted">
+                    Not available
+                  </span>
+                {% endif %}
+              </td>
+
             </tr>
+
           {% empty %}
+
             <tr>
-              <td colspan="5" class="text-center empty-state">
-                No consultation records available.
+              <td colspan="9" class="empty-state">
+                <div class="mb-2">
+                  <i class="bi bi-clipboard2-pulse fs-2"></i>
+                </div>
+
+                <strong>No consultation records available.</strong>
+
+                <p class="mb-0 mt-2">
+                  Consultation records will appear here once they have been created.
+                </p>
               </td>
             </tr>
+
           {% endfor %}
+
         </tbody>
+
       </table>
+
     </div>
 
   </div>
+
 </div>
 
 {% endblock %}
