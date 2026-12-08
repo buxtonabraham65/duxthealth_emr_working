@@ -5,169 +5,914 @@
 {% block content %}
 
 <style>
-  /* ==========================
-     DUXTHEALTH – PATIENT FORM
-  ========================== */
+.patient-page {
+    padding: 25px 15px 45px;
+}
 
-  .patient-card {
-    max-width: 780px;
-    margin: 40px auto;
-    background: #ffffff;
-    border-radius: 16px;
-    box-shadow: 0 22px 44px rgba(0,0,0,.08);
-    overflow: hidden;
-  }
+.patient-card {
+    max-width: 850px;
+    margin: 15px auto;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 18px 45px rgba(0,0,0,.07);
+    overflow: visible;
+    border: 1px solid #e8eeee;
+}
 
-  .patient-card-header {
+.patient-card-header {
     background: linear-gradient(135deg, var(--duxt-primary), #0b5c59);
-    color: #ffffff;
-    padding: 18px 24px;
-    font-size: 1.25rem;
+    color: white;
+    padding: 24px 28px;
+    border-radius: 18px 18px 0 0;
+}
+
+.patient-card-header h3 {
+    margin: 0;
+    font-size: 1.4rem;
     font-weight: 700;
-    letter-spacing: 0.3px;
-  }
+}
 
-  .patient-card-header span {
+.patient-card-header h3 span {
     color: var(--duxt-gold);
-  }
+}
 
-  .patient-card-body {
-    padding: 28px;
-  }
+.patient-card-header p {
+    margin: 7px 0 0;
+    font-size: .9rem;
+    color: rgba(255,255,255,.85);
+}
 
-  .patient-card label {
+.patient-card-body {
+    padding: 30px;
+}
+
+.patient-intro {
+    margin-bottom: 25px;
+    color: #64748b;
+    font-size: .92rem;
+}
+
+.patient-card label {
     font-weight: 600;
     color: var(--duxt-dark);
-    margin-bottom: 6px;
+    margin-bottom: 7px;
     display: block;
-  }
+    font-size: .92rem;
+}
 
-  .patient-card input,
-  .patient-card select,
-  .patient-card textarea {
+.patient-card input,
+.patient-card select,
+.patient-card textarea {
     width: 100%;
-    padding: 10px 12px;
-    border-radius: 8px;
-    border: 1px solid #d1d5db;
-    font-size: 0.95rem;
-  }
+    min-height: 44px;
+    padding: 10px 13px;
+    border-radius: 9px;
+    border: 1px solid #d5dfdf;
+    background: #fff;
+    color: #263b3a;
+    font-size: .94rem;
+    transition: border-color .2s ease, box-shadow .2s ease;
+    box-sizing: border-box;
+}
 
-  .patient-card input:focus,
-  .patient-card select:focus,
-  .patient-card textarea:focus {
+.patient-card textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.patient-card input:focus,
+.patient-card select:focus,
+.patient-card textarea:focus {
     outline: none;
     border-color: var(--duxt-primary);
-    box-shadow: 0 0 0 2px rgba(14,111,108,.15);
-  }
+    box-shadow: 0 0 0 3px rgba(14,111,108,.12);
+}
 
-  .form-text {
-    font-size: 0.8rem;
-    color: #6b7280;
-  }
+.patient-card input::placeholder,
+.patient-card textarea::placeholder {
+    color: #9ca3af;
+}
 
-  .form-error {
-    font-size: 0.8rem;
+.form-text {
+    display: block;
+    font-size: .8rem;
+    color: #718096;
+    margin-top: 5px;
+}
+
+.form-error {
+    font-size: .82rem;
     color: #dc2626;
-    margin-top: 4px;
-  }
+    margin-top: 5px;
+}
 
-  /* Action buttons */
-  .patient-actions {
+.field-required {
+    color: #dc2626;
+}
+
+.outreach-information {
+    background: #effaf8;
+    border: 1px solid #ccebe5;
+    border-radius: 10px;
+    padding: 13px 15px;
+    color: #145b55;
+    font-size: .86rem;
+    margin-bottom: 22px;
+}
+
+.outreach-field select {
+    border-color: #9bcac3;
+    background-color: #fbfffe;
+}
+
+.dob-container {
+    position: relative;
+    width: 100%;
+}
+
+.dob-input-group {
+    display: flex;
+    width: 100%;
+    position: relative;
+}
+
+.dob-input-group input {
+    flex: 1;
+    width: 100%;
+    border-radius: 9px 0 0 9px;
+    padding-right: 12px;
+    min-width: 0;
+}
+
+.dob-calendar-button {
+    width: 52px;
+    min-width: 52px;
+    border: 1px solid #d5dfdf;
+    border-left: 0;
+    background: #f0fdfa;
+    color: #0b7772;
+    border-radius: 0 9px 9px 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: .2s;
+}
+
+.dob-calendar-button:hover {
+    background: #ccfbf1;
+}
+
+.dob-calendar-button svg {
+    width: 22px;
+    height: 22px;
+}
+
+.dob-calendar {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 310px;
+    max-width: 100%;
+    background: white;
+    border: 1px solid #dce8e7;
+    border-radius: 14px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.16);
+    padding: 15px;
+    z-index: 1000;
+}
+
+.dob-calendar.show {
+    display: block;
+}
+
+.calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    margin-bottom: 16px;
+}
+
+.calendar-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.calendar-nav button {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    border-radius: 7px;
+    cursor: pointer;
+    color: #334155;
+    font-size: 17px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.calendar-nav button:hover {
+    background: #ccfbf1;
+    color: #0b7772;
+}
+
+.calendar-selectors {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+}
+
+.calendar-selectors select {
+    min-height: 34px;
+    padding: 4px;
+    font-size: 13px;
+    border: 1px solid #dce8e7;
+    border-radius: 6px;
+    background: white;
+    color: #334155;
+    flex: 1;
+    min-width: 0;
+}
+
+.calendar-selectors input {
+    width: 65px;
+    min-height: 34px;
+    padding: 4px;
+    font-size: 13px;
+    border: 1px solid #dce8e7;
+    border-radius: 6px;
+}
+
+.calendar-weekdays,
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+}
+
+.calendar-weekdays {
+    margin-bottom: 7px;
+}
+
+.calendar-weekdays div {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    padding: 5px 0;
+}
+
+.calendar-day {
+    height: 34px;
+    border: none;
+    border-radius: 7px;
+    background: white;
+    color: #334155;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.calendar-day:hover {
+    background: #ccfbf1;
+    color: #0b7772;
+}
+
+.calendar-day.today {
+    border: 1px solid #0b7772;
+    color: #0b7772;
+    font-weight: 700;
+}
+
+.calendar-day.selected {
+    background: #0b7772;
+    color: white;
+    font-weight: 700;
+}
+
+.calendar-day.empty {
+    cursor: default;
+    background: transparent;
+}
+
+.calendar-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    border-top: 1px solid #edf2f2;
+    padding-top: 12px;
+    margin-top: 12px;
+}
+
+.calendar-footer button {
+    border: none;
+    background: transparent;
+    color: #0b7772;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dob-hint {
+    font-size: .8rem;
+    color: #64748b;
+    margin-top: 6px;
+}
+
+.patient-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 26px;
-  }
+    gap: 11px;
+    margin-top: 30px;
+    padding-top: 22px;
+    border-top: 1px solid #edf1f1;
+}
 
-  .btn-duxt {
-    background: linear-gradient(135deg, var(--duxt-primary), #0b5c59);
-    color: #ffffff;
-    font-weight: 600;
-    border: none;
+.btn-duxt,
+.btn-outline-duxt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    text-decoration: none;
     border-radius: 10px;
-    padding: 10px 18px;
-    transition: all .25s ease;
-  }
+    padding: 11px 17px;
+    font-size: .9rem;
+    font-weight: 600;
+    transition: all .2s ease;
+    cursor: pointer;
+}
 
-  .btn-duxt:hover {
+.btn-duxt {
+    background: linear-gradient(135deg, var(--duxt-primary), #0b5c59);
+    color: white;
+    border: none;
+}
+
+.btn-duxt:hover {
     background: linear-gradient(135deg, #0b5c59, var(--duxt-primary));
+    color: white;
     transform: translateY(-1px);
-  }
+}
 
-  .btn-outline-duxt {
+.btn-outline-duxt {
     border: 1px solid var(--duxt-primary);
     color: var(--duxt-primary);
-    border-radius: 10px;
-    padding: 9px 16px;
-    font-weight: 500;
-  }
+    background: white;
+}
 
-  .btn-outline-duxt:hover {
+.btn-outline-duxt:hover {
     background: var(--duxt-primary);
-    color: #ffffff;
-  }
+    color: white;
+}
+
+@media (max-width: 600px) {
+    .patient-page {
+        padding: 12px 8px 30px;
+    }
+
+    .patient-card {
+        border-radius: 13px;
+    }
+
+    .patient-card-header {
+        padding: 20px;
+    }
+
+    .patient-card-body {
+        padding: 20px 16px;
+    }
+
+    .patient-actions {
+        flex-direction: column;
+    }
+
+    .patient-actions a,
+    .patient-actions button {
+        width: 100%;
+    }
+
+    .dob-calendar {
+        width: 100%;
+    }
+}
 </style>
 
-<div class="patient-card">
+<div class="patient-page">
 
-  <!-- HEADER -->
-  <div class="patient-card-header">
-    🧾 Register New <span>Patient</span>
-  </div>
+    <div class="patient-card">
 
-  <!-- BODY -->
-  <div class="patient-card-body">
-    <form method="post" novalidate>
-      {% csrf_token %}
-
-      {% for field in form %}
-        <div class="mb-3">
-          <label for="{{ field.id_for_label }}">
-            {{ field.label }}
-          </label>
-
-          {{ field }}
-
-          {% if field.help_text %}
-            <div class="form-text">{{ field.help_text }}</div>
-          {% endif %}
-
-          {% if field.errors %}
-            <div class="form-error">
-              {{ field.errors|striptags }}
-            </div>
-          {% endif %}
+        <div class="patient-card-header">
+            <h3>🧾 Register New <span>Patient</span></h3>
+            <p>Create a patient record in the DuxtHealth EMR system.</p>
         </div>
-      {% endfor %}
 
-      <!-- ACTIONS -->
-      <div class="patient-actions">
-        <button type="submit" class="btn-duxt">
-          ✅ Save Patient
-        </button>
+        <div class="patient-card-body">
 
-        <a href="{% url 'patient_list' %}" class="btn-outline-duxt">
-          👥 Patient List
-        </a>
+            <p class="patient-intro">
+                Enter the patient's information carefully.
+                Fields marked with an asterisk are required.
+            </p>
 
-        <a href="{% url 'add_vitals' %}" class="btn-outline-duxt">
-          ➕ Add Vitals
-        </a>
+            <div class="outreach-information">
+                <strong>Outreach registration:</strong>
+                If this patient is being registered during an outreach,
+                select the relevant event below. Only available outreach
+                events should appear in this selection.
+            </div>
 
-        <a href="{% url 'vitals_list' %}" class="btn-outline-duxt">
-          📋 View Vitals
-        </a>
+            <form method="post" novalidate>
+                {% csrf_token %}
 
-        <a href="{% url 'add_consultation' %}" class="btn-outline-duxt">
-          ➕ Consultation
-        </a>
+                {% if form.non_field_errors %}
+                    <div class="form-error">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
 
-        <a href="{% url 'consultation_list' %}" class="btn-outline-duxt">
-          📄 Consultations
-        </a>
-      </div>
-    </form>
-  </div>
+                {% for field in form %}
+
+                    <div class="mb-3 {% if field.name == 'outreach' %}outreach-field{% endif %}">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+
+                            {% if field.field.required %}
+                                <span class="field-required">*</span>
+                            {% endif %}
+                        </label>
+
+                        {% if field.name == "dob" %}
+
+                            <div class="dob-container">
+
+                                <div class="dob-input-group">
+
+                                    {{ field }}
+
+                                    <button
+                                        type="button"
+                                        class="dob-calendar-button"
+                                        id="dobCalendarToggle"
+                                        aria-label="Open date of birth calendar"
+                                        aria-expanded="false"
+                                    >
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                        >
+                                            <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                            <path d="M16 3v4M8 3v4M3 10h18"></path>
+                                        </svg>
+                                    </button>
+
+                                </div>
+
+                                <div
+                                    class="dob-calendar"
+                                    id="dobCalendar"
+                                    aria-label="Date of birth calendar"
+                                >
+
+                                    <div class="calendar-header">
+
+                                        <div class="calendar-selectors">
+
+                                            <select id="calendarMonth" aria-label="Select month">
+                                                <option value="0">January</option>
+                                                <option value="1">February</option>
+                                                <option value="2">March</option>
+                                                <option value="3">April</option>
+                                                <option value="4">May</option>
+                                                <option value="5">June</option>
+                                                <option value="6">July</option>
+                                                <option value="7">August</option>
+                                                <option value="8">September</option>
+                                                <option value="9">October</option>
+                                                <option value="10">November</option>
+                                                <option value="11">December</option>
+                                            </select>
+
+                                            <input
+                                                type="number"
+                                                id="calendarYear"
+                                                min="1900"
+                                                max="2100"
+                                                aria-label="Select year"
+                                            >
+
+                                        </div>
+
+                                        <div class="calendar-nav">
+
+                                            <button
+                                                type="button"
+                                                id="previousMonth"
+                                                aria-label="Previous month"
+                                            >‹</button>
+
+                                            <button
+                                                type="button"
+                                                id="nextMonth"
+                                                aria-label="Next month"
+                                            >›</button>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="calendar-weekdays">
+                                        <div>Su</div>
+                                        <div>Mo</div>
+                                        <div>Tu</div>
+                                        <div>We</div>
+                                        <div>Th</div>
+                                        <div>Fr</div>
+                                        <div>Sa</div>
+                                    </div>
+
+                                    <div
+                                        class="calendar-days"
+                                        id="calendarDays"
+                                    ></div>
+
+                                    <div class="calendar-footer">
+
+                                        <button type="button" id="calendarToday">
+                                            Today
+                                        </button>
+
+                                        <button type="button" id="calendarClose">
+                                            Close
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="dob-hint">
+                                Enter date as DD/MM/YYYY or select a date
+                                using the calendar icon.
+                            </div>
+
+                        {% else %}
+
+                            {{ field }}
+
+                        {% endif %}
+
+                        {% if field.name == "outreach" %}
+                            <div class="form-text">
+                                Select the outreach event where this patient
+                                is being registered. Leave blank if this is
+                                a regular facility registration.
+                            </div>
+                        {% elif field.help_text %}
+                            <div class="form-text">
+                                {{ field.help_text }}
+                            </div>
+                        {% endif %}
+
+                        {% if field.errors %}
+                            <div class="form-error">
+                                {{ field.errors|striptags }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+                <div class="patient-actions">
+
+                    <button type="submit" class="btn-duxt">
+                        ✅ Save Patient
+                    </button>
+
+                    <a href="{% url 'patient_list' %}" class="btn-outline-duxt">
+                        👥 Patient List
+                    </a>
+
+                    <a href="{% url 'add_vitals' %}" class="btn-outline-duxt">
+                        ➕ Add Vitals
+                    </a>
+
+                    <a href="{% url 'vitals_list' %}" class="btn-outline-duxt">
+                        📋 View Vitals
+                    </a>
+
+                    <a href="{% url 'add_consultation' %}" class="btn-outline-duxt">
+                        ➕ Consultation
+                    </a>
+
+                    <a href="{% url 'consultation_list' %}" class="btn-outline-duxt">
+                        📄 Consultations
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const dobInput = document.getElementById("id_dob");
+    const calendar = document.getElementById("dobCalendar");
+    const toggleButton = document.getElementById("dobCalendarToggle");
+
+    const monthSelect = document.getElementById("calendarMonth");
+    const yearInput = document.getElementById("calendarYear");
+    const daysContainer = document.getElementById("calendarDays");
+
+    const previousButton = document.getElementById("previousMonth");
+    const nextButton = document.getElementById("nextMonth");
+    const todayButton = document.getElementById("calendarToday");
+    const closeButton = document.getElementById("calendarClose");
+
+    if (
+        !dobInput || !calendar || !toggleButton ||
+        !monthSelect || !yearInput || !daysContainer ||
+        !previousButton || !nextButton ||
+        !todayButton || !closeButton
+    ) {
+        return;
+    }
+
+    const today = new Date();
+
+    let displayedMonth = today.getMonth();
+    let displayedYear = today.getFullYear();
+
+    function parseDate(value) {
+
+        value = value.trim();
+
+        let day, month, year;
+
+        let match = value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+
+        if (match) {
+            day = Number(match[1]);
+            month = Number(match[2]);
+            year = Number(match[3]);
+        } else {
+
+            match = value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+
+            if (!match) {
+                return null;
+            }
+
+            year = Number(match[1]);
+            month = Number(match[2]);
+            day = Number(match[3]);
+        }
+
+        const date = new Date(year, month - 1, day);
+
+        if (
+            date.getFullYear() !== year ||
+            date.getMonth() !== month - 1 ||
+            date.getDate() !== day
+        ) {
+            return null;
+        }
+
+        return date;
+    }
+
+    function formatDate(date) {
+
+        const day = String(date.getDate()).padStart(2, "0");
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const year = date.getFullYear();
+
+        return `${day}/${month}/${year}`;
+    }
+
+    function openCalendar() {
+
+        const selectedDate = parseDate(dobInput.value);
+
+        if (selectedDate) {
+            displayedMonth = selectedDate.getMonth();
+            displayedYear = selectedDate.getFullYear();
+        } else {
+            displayedMonth = today.getMonth();
+            displayedYear = today.getFullYear();
+        }
+
+        renderCalendar();
+
+        calendar.classList.add("show");
+        toggleButton.setAttribute("aria-expanded", "true");
+    }
+
+    function closeCalendar() {
+
+        calendar.classList.remove("show");
+        toggleButton.setAttribute("aria-expanded", "false");
+    }
+
+    function renderCalendar() {
+
+        monthSelect.value = displayedMonth;
+        yearInput.value = displayedYear;
+
+        daysContainer.innerHTML = "";
+
+        const firstDay = new Date(
+            displayedYear,
+            displayedMonth,
+            1
+        ).getDay();
+
+        const daysInMonth = new Date(
+            displayedYear,
+            displayedMonth + 1,
+            0
+        ).getDate();
+
+        const selectedDate = parseDate(dobInput.value);
+        const todayString = formatDate(today);
+
+        for (let i = 0; i < firstDay; i++) {
+
+            const empty = document.createElement("div");
+            empty.className = "calendar-day empty";
+
+            daysContainer.appendChild(empty);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+
+            const date = new Date(
+                displayedYear,
+                displayedMonth,
+                day
+            );
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "calendar-day";
+            button.textContent = day;
+
+            const dateString = formatDate(date);
+
+            if (dateString === todayString) {
+                button.classList.add("today");
+            }
+
+            if (
+                selectedDate &&
+                selectedDate.getFullYear() === displayedYear &&
+                selectedDate.getMonth() === displayedMonth &&
+                selectedDate.getDate() === day
+            ) {
+                button.classList.add("selected");
+            }
+
+            button.addEventListener("click", function () {
+
+                dobInput.value = formatDate(date);
+
+                dobInput.dispatchEvent(
+                    new Event("input", { bubbles: true })
+                );
+
+                dobInput.dispatchEvent(
+                    new Event("change", { bubbles: true })
+                );
+
+                closeCalendar();
+            });
+
+            daysContainer.appendChild(button);
+        }
+    }
+
+    toggleButton.addEventListener("click", function () {
+
+        if (calendar.classList.contains("show")) {
+            closeCalendar();
+        } else {
+            openCalendar();
+        }
+    });
+
+    previousButton.addEventListener("click", function () {
+
+        displayedMonth--;
+
+        if (displayedMonth < 0) {
+            displayedMonth = 11;
+            displayedYear--;
+        }
+
+        renderCalendar();
+    });
+
+    nextButton.addEventListener("click", function () {
+
+        displayedMonth++;
+
+        if (displayedMonth > 11) {
+            displayedMonth = 0;
+            displayedYear++;
+        }
+
+        renderCalendar();
+    });
+
+    monthSelect.addEventListener("change", function () {
+
+        displayedMonth = Number(this.value);
+        renderCalendar();
+    });
+
+    yearInput.addEventListener("change", function () {
+
+        const year = Number(this.value);
+
+        if (year >= 1900 && year <= 2100) {
+            displayedYear = year;
+            renderCalendar();
+        } else {
+            this.value = displayedYear;
+        }
+    });
+
+    todayButton.addEventListener("click", function () {
+
+        dobInput.value = formatDate(today);
+
+        dobInput.dispatchEvent(
+            new Event("input", { bubbles: true })
+        );
+
+        dobInput.dispatchEvent(
+            new Event("change", { bubbles: true })
+        );
+
+        closeCalendar();
+    });
+
+    closeButton.addEventListener("click", closeCalendar);
+
+    dobInput.addEventListener("input", function () {
+
+        const selectedDate = parseDate(this.value);
+
+        if (selectedDate && calendar.classList.contains("show")) {
+
+            displayedMonth = selectedDate.getMonth();
+            displayedYear = selectedDate.getFullYear();
+
+            renderCalendar();
+        }
+    });
+
+    dobInput.addEventListener("blur", function () {
+
+        const selectedDate = parseDate(this.value);
+
+        if (selectedDate) {
+            this.value = formatDate(selectedDate);
+        }
+    });
+
+    document.addEventListener("click", function (event) {
+
+        const container = document.querySelector(".dob-container");
+
+        if (container && !container.contains(event.target)) {
+            closeCalendar();
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+
+        if (event.key === "Escape") {
+            closeCalendar();
+        }
+    });
+
+});
+</script>
 
 {% endblock %}
