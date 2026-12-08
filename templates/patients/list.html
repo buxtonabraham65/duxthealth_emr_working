@@ -5,9 +5,9 @@
 {% block content %}
 
 <style>
-  /* =======================
-     PATIENT LIST – DUXTHEALTH
-  ======================= */
+  .patients-page {
+    padding: 25px 15px 45px;
+  }
 
   .patients-card {
     background: #ffffff;
@@ -26,7 +26,48 @@
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
+    justify-content: center;
     margin-bottom: 20px;
+  }
+
+  .outreach-filter {
+    background: #f8fbfb;
+    border: 1px solid #e2eceb;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 22px;
+  }
+
+  .outreach-filter label {
+    display: block;
+    font-weight: 600;
+    color: #263b3a;
+    margin-bottom: 8px;
+  }
+
+  .outreach-filter select {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    border: 1px solid #d5dfdf;
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  .filter-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .selected-outreach {
+    padding: 13px 16px;
+    margin-bottom: 18px;
+    background: #effaf8;
+    border: 1px solid #ccebe5;
+    border-radius: 9px;
+    color: #145b55;
   }
 
   .patients-table {
@@ -41,15 +82,16 @@
 
   .patients-table th {
     font-weight: 600;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     border: none;
+    white-space: nowrap;
   }
 
   .patients-table td {
     vertical-align: middle;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     border-color: #e5e7eb;
   }
 
@@ -57,20 +99,55 @@
     background-color: rgba(14,111,108,.06);
   }
 
+  .outreach-tag {
+    display: inline-block;
+    background: #e8f5f3;
+    color: #0b625c;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 0.76rem;
+    margin: 2px;
+    white-space: nowrap;
+  }
+
   .empty-state {
     padding: 40px 0;
     color: #6b7280;
     font-style: italic;
   }
+
+  .record-count {
+    color: #64748b;
+    font-size: .9rem;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 600px) {
+    .patients-page {
+      padding: 12px 8px 30px;
+    }
+
+    .patients-card {
+      padding: 16px 12px;
+    }
+
+    .filter-actions {
+      flex-direction: column;
+    }
+
+    .filter-actions a,
+    .filter-actions button {
+      width: 100%;
+    }
+  }
 </style>
 
-<div class="container my-5">
+<div class="container patients-page">
   <div class="patients-card">
 
     <h1 class="text-center">🧑‍⚕️ Patient Records</h1>
 
-    <!-- Action buttons -->
-    <div class="action-bar justify-content-center">
+    <div class="action-bar">
       <a href="{% url 'register_patient' %}" class="btn btn-outline-primary btn-sm">
         👤 Add New Patient
       </a>
@@ -84,15 +161,70 @@
       </a>
     </div>
 
-    <!-- Patients table -->
+    <!-- OUTREACH FILTER -->
+    <div class="outreach-filter">
+      <form method="get" action="{% url 'patient_list' %}">
+
+        <label for="outreachFilter">
+          Filter Patients by Outreach
+        </label>
+
+        <select name="outreach" id="outreachFilter">
+          <option value="">All Patients</option>
+
+          {% for outreach in outreaches %}
+            <option
+              value="{{ outreach.id }}"
+              {% if selected_outreach and selected_outreach.id == outreach.id %}selected{% endif %}
+            >
+              {{ outreach.location }} — {{ outreach.date|date:"d M Y" }}
+              {% if outreach.status %}
+                ({{ outreach.get_status_display }})
+              {% endif %}
+            </option>
+          {% endfor %}
+        </select>
+
+        <div class="filter-actions">
+          <button type="submit" class="btn btn-primary btn-sm">
+            🔎 Filter Patients
+          </button>
+
+          <a href="{% url 'patient_list' %}" class="btn btn-outline-secondary btn-sm">
+            Clear Filter
+          </a>
+        </div>
+
+      </form>
+    </div>
+
+    {% if selected_outreach %}
+      <div class="selected-outreach">
+        <strong>Selected Outreach:</strong>
+        {{ selected_outreach.location }}
+        — {{ selected_outreach.date|date:"d F Y" }}
+
+        {% if selected_outreach.status %}
+          <span> | Status: {{ selected_outreach.get_status_display }}</span>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="record-count">
+      Showing <strong>{{ patients|length }}</strong> patient record{{ patients|length|pluralize }}.
+    </div>
+
+    <!-- PATIENT TABLE -->
     <div class="table-responsive patients-table">
       <table class="table table-hover mb-0">
+
         <thead>
           <tr>
             <th>Full Name</th>
             <th>Gender</th>
             <th>Community</th>
             <th>Phone</th>
+            <th>Outreach History</th>
           </tr>
         </thead>
 
@@ -102,16 +234,40 @@
               <td>{{ patient.full_name }}</td>
               <td>{{ patient.gender }}</td>
               <td>{{ patient.community }}</td>
-              <td>{{ patient.phone }}</td>
+              <td>{{ patient.phone|default:"—" }}</td>
+
+              <td>
+                {% for participation in patient.outreach_history.all %}
+                  <span class="outreach-tag">
+                    {{ participation.outreach.location }}
+                    — {{ participation.outreach.date|date:"d M Y" }}
+                  </span>
+                {% empty %}
+                  {% if patient.outreach %}
+                    <span class="outreach-tag">
+                      {{ patient.outreach.location }}
+                      — {{ patient.outreach.date|date:"d M Y" }}
+                    </span>
+                  {% else %}
+                    <span class="text-muted">No outreach recorded</span>
+                  {% endif %}
+                {% endfor %}
+              </td>
             </tr>
+
           {% empty %}
             <tr>
-              <td colspan="4" class="text-center empty-state">
-                No patients registered yet.
+              <td colspan="5" class="text-center empty-state">
+                {% if selected_outreach %}
+                  No patients are currently associated with this outreach.
+                {% else %}
+                  No patients registered yet.
+                {% endif %}
               </td>
             </tr>
           {% endfor %}
         </tbody>
+
       </table>
     </div>
 
