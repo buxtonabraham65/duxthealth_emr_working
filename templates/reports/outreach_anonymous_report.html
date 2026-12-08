@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 
 {% block title %}Anonymous Outreach Report | DuxtHealth{% endblock %}
@@ -6,7 +7,7 @@
 
 <style>
   /* ==========================
-     DUXTHEALTH – OUTREACH REPORT
+     DUXTHEALTH – ANONYMOUS REPORT
   ========================== */
 
   .report-header {
@@ -25,7 +26,7 @@
   }
 
   .filter-box {
-    max-width: 420px;
+    max-width: 500px;
     margin: 20px 0 30px;
   }
 
@@ -39,7 +40,7 @@
   .outreach-card-header {
     background: linear-gradient(135deg, var(--duxt-primary), #0b5c59);
     color: #ffffff;
-    padding: 14px 20px;
+    padding: 16px 20px;
     font-weight: 600;
     font-size: 0.95rem;
   }
@@ -51,7 +52,7 @@
 
   .section-title {
     font-weight: 700;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     color: var(--duxt-dark);
   }
 
@@ -70,107 +71,442 @@
     border-radius: 999px;
     font-size: 0.75rem;
     margin-right: 6px;
+    display: inline-block;
   }
 
   .empty-note {
     font-size: 0.9rem;
     color: #6b7280;
     text-align: center;
-    padding: 12px;
+    padding: 15px;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 30px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .status-planned {
+    background: #fff3cd;
+    color: #856404;
+  }
+
+  .status-active {
+    background: #cfe2ff;
+    color: #084298;
+  }
+
+  .status-completed {
+    background: #d1e7dd;
+    color: #0f5132;
+  }
+
+  .status-archived {
+    background: #e2e3e5;
+    color: #41464b;
+  }
+
+  .summary-box {
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 15px;
+    height: 100%;
+  }
+
+  .summary-number {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--duxt-primary);
+  }
+
+  .summary-label {
+    color: #6b7280;
+    font-size: 0.85rem;
+  }
+
+  .report-disclaimer {
+    background: #f0f9ff;
+    border-left: 4px solid #0d6efd;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 0.85rem;
+    color: #334155;
+  }
+
+  @media print {
+    .filter-box,
+    .no-print {
+      display: none !important;
+    }
+
+    .outreach-card {
+      box-shadow: none;
+      border: 1px solid #ddd;
+      break-inside: avoid;
+    }
   }
 </style>
+
 
 <div class="container">
 
   <!-- HEADER -->
   <div class="report-header">
+
     <h2>📊 Anonymous Outreach Report</h2>
+
     <p class="report-subtitle">
-      Aggregated, de-identified health data for research & planning purposes only.
+      Aggregated, de-identified health data for research,
+      monitoring and planning purposes.
     </p>
+
+    <div class="report-disclaimer">
+      <strong>Privacy notice:</strong>
+      This report is designed to present aggregated information.
+      Avoid including patient names, phone numbers or other direct
+      identifiers in anonymous reports.
+    </div>
+
   </div>
 
+
   <!-- FILTER -->
-  <form method="get" class="filter-box">
+  <form method="get" class="filter-box no-print">
+
     <label for="filter" class="form-label fw-semibold">
       Filter by Outreach Event
     </label>
+
     <select name="outreach_id"
             id="filter"
             class="form-select"
             onchange="this.form.submit()">
+
       <option value="">All Outreach Events</option>
+
       {% for o in all_outreaches %}
-        <option value="{{ o.id }}" {% if selected_outreach_id == o.id %}selected{% endif %}>
-          {{ o.location }} — {{ o.date }}
+
+        <option value="{{ o.id }}"
+          {% if selected_outreach_id|stringformat:"s" == o.id|stringformat:"s" %}
+            selected
+          {% endif %}>
+
+          {{ o.location }} — {{ o.date|date:"d M Y" }}
+
+          {% if o.status %}
+            ({{ o.get_status_display }})
+          {% endif %}
+
         </option>
+
       {% endfor %}
+
     </select>
+
   </form>
 
-  <!-- DATA -->
+
+  <!-- PRINT BUTTON -->
+  <div class="text-end mb-3 no-print">
+
+    <button onclick="window.print()"
+            class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-printer"></i> Print Report
+    </button>
+
+  </div>
+
+
+  <!-- OUTREACH DATA -->
   {% for item in outreach_data %}
+
     <div class="card outreach-card mb-5">
+
 
       <!-- CARD HEADER -->
       <div class="outreach-card-header">
-        📍 <span>{{ item.outreach.location }}</span>
-        &nbsp; | 🗓 {{ item.outreach.date }}
-        &nbsp; | 👥 Team: {{ item.outreach.team }}
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+          <div>
+            📍 <span>{{ item.outreach.location }}</span>
+
+            &nbsp; | 🗓
+            {{ item.outreach.date|date:"d M Y" }}
+          </div>
+
+          <div>
+
+            {% if item.outreach.status == 'completed' %}
+
+              <span class="status-badge status-completed">
+                Completed
+              </span>
+
+            {% elif item.outreach.status == 'archived' %}
+
+              <span class="status-badge status-archived">
+                Archived
+              </span>
+
+            {% elif item.outreach.status == 'active' %}
+
+              <span class="status-badge status-active">
+                Active
+              </span>
+
+            {% else %}
+
+              <span class="status-badge status-planned">
+                Planned
+              </span>
+
+            {% endif %}
+
+          </div>
+
+        </div>
+
       </div>
+
 
       <div class="card-body">
 
-        <!-- VITALS -->
-        <h5 class="section-title">🩺 Vitals Summary</h5>
+
+        <!-- OUTREACH INFORMATION -->
+        <div class="mb-4">
+
+          <h5 class="section-title">
+            📍 Outreach Information
+          </h5>
+
+          <div class="row g-3">
+
+            <div class="col-md-6">
+
+              <div class="summary-box">
+
+                <div class="summary-label">
+                  Outreach Team
+                </div>
+
+                <strong>
+                  {{ item.outreach.team|default:"Not specified" }}
+                </strong>
+
+              </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+              <div class="summary-box">
+
+                <div class="summary-label">
+                  Outreach Summary
+                </div>
+
+                <strong>
+                  {{ item.outreach.summary|default:"No summary available" }}
+                </strong>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- VITALS SUMMARY -->
+        <h5 class="section-title">
+          🩺 Vitals Summary
+        </h5>
+
         <ul class="list-group mb-4">
+
           {% for v in item.vitals %}
+
             <li class="list-group-item">
-              <span class="badge-label">Gender</span> {{ v.patient.gender }}
-              <span class="badge-label">Age</span> {{ v.patient.age }}
-              <br class="d-md-none">
-              <strong>BP:</strong> {{ v.bp_systolic }}/{{ v.bp_diastolic }},
-              <strong>Temp:</strong> {{ v.temp_c }}°C,
-              <strong>HR:</strong> {{ v.heart_rate }},
-              <strong>SpO₂:</strong> {{ v.spo2 }},
-              <strong>Glucose:</strong> {{ v.glucose }},
-              <strong>BMI:</strong> {{ v.bmi }}
+
+              <div class="mb-2">
+
+                <span class="badge-label">
+                  Gender
+                </span>
+
+                {{ v.patient.gender|default:"Not recorded" }}
+
+                {% if v.patient.age is not None %}
+
+                  <span class="badge-label ms-2">
+                    Age
+                  </span>
+
+                  {{ v.patient.age }} years
+
+                {% endif %}
+
+              </div>
+
+
+              <div class="row g-2">
+
+                <div class="col-md-3">
+                  <strong>BP:</strong>
+
+                  {% if v.bp_systolic or v.bp_diastolic %}
+                    {{ v.bp_systolic|default:"-" }}/{{ v.bp_diastolic|default:"-" }}
+                  {% else %}
+                    Not recorded
+                  {% endif %}
+                </div>
+
+                <div class="col-md-3">
+                  <strong>Temp:</strong>
+                  {{ v.temp_c|default:"Not recorded" }}{% if v.temp_c %} °C{% endif %}
+                </div>
+
+                <div class="col-md-3">
+                  <strong>HR:</strong>
+                  {{ v.heart_rate|default:"Not recorded" }}
+                </div>
+
+                <div class="col-md-3">
+                  <strong>SpO₂:</strong>
+                  {{ v.spo2|default:"Not recorded" }}{% if v.spo2 %}%{% endif %}
+                </div>
+
+                <div class="col-md-3">
+                  <strong>Glucose:</strong>
+                  {{ v.glucose|default:"Not recorded" }}
+                </div>
+
+                <div class="col-md-3">
+                  <strong>Weight:</strong>
+                  {{ v.weight|default:"Not recorded" }}{% if v.weight %} kg{% endif %}
+                </div>
+
+                <div class="col-md-3">
+                  <strong>Height:</strong>
+                  {{ v.height|default:"Not recorded" }}{% if v.height %} cm{% endif %}
+                </div>
+
+                <div class="col-md-3">
+                  <strong>BMI:</strong>
+                  {{ v.bmi|default:"Not recorded" }}
+                </div>
+
+              </div>
+
             </li>
+
           {% empty %}
+
             <li class="list-group-item empty-note">
-              No vitals recorded for this outreach.
+              No vital signs recorded for this outreach.
             </li>
+
           {% endfor %}
+
         </ul>
 
-        <!-- CONSULTATIONS -->
-        <h5 class="section-title">🧠 Consultation Summary</h5>
+
+        <!-- CONSULTATION SUMMARY -->
+        <h5 class="section-title">
+          🧠 Consultation Summary
+        </h5>
+
         <ul class="list-group">
+
           {% for consult in item.consultations %}
+
             <li class="list-group-item">
-              <span class="badge-label">Gender</span> {{ consult.patient.gender }}
-              <span class="badge-label">Age</span> {{ consult.patient.age }}
-              <br>
-              <strong>Diagnosis:</strong> {{ consult.diagnosis }}
+
+              <div class="mb-2">
+
+                <span class="badge-label">
+                  Gender
+                </span>
+
+                {{ consult.patient.gender|default:"Not recorded" }}
+
+                {% if consult.patient.age is not None %}
+
+                  <span class="badge-label ms-2">
+                    Age
+                  </span>
+
+                  {{ consult.patient.age }} years
+
+                {% endif %}
+
+              </div>
+
+              <div class="mb-2">
+
+                <strong>Diagnosis:</strong>
+
+                {{ consult.diagnosis|default:"Not recorded" }}
+
+              </div>
+
               {% if consult.referred_to %}
-                | <strong>Referred:</strong> {{ consult.referred_to }}
+
+                <div>
+                  <strong>Referred To:</strong>
+                  {{ consult.referred_to }}
+                </div>
+
               {% endif %}
+
             </li>
+
           {% empty %}
+
             <li class="list-group-item empty-note">
               No consultations recorded for this outreach.
             </li>
+
           {% endfor %}
+
         </ul>
 
+
       </div>
+
     </div>
 
   {% empty %}
-    <p class="text-center text-muted mt-5">
-      No outreach data available.
-    </p>
+
+    <div class="alert alert-info text-center mt-5">
+
+      <h5>No Outreach Data Available</h5>
+
+      <p class="mb-0">
+        There are currently no outreach records matching your selection.
+      </p>
+
+    </div>
+
   {% endfor %}
+
+
+  <!-- FOOTER -->
+  <div class="text-center text-muted small mb-4">
+
+    DuxtHealth | Anonymous Outreach Reporting
+
+    <br>
+
+    For monitoring, evaluation and planning purposes.
+
+  </div>
 
 </div>
 
