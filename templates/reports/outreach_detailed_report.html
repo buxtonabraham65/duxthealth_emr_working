@@ -1,145 +1,426 @@
+
 {% extends 'base.html' %}
 
-{% block title %}Detailed Outreach Report{% endblock %}
+{% block title %}Detailed Outreach Report | DuxtHealth{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
 
-    <h2 class="text-center mb-3">📊 Detailed Outreach Report</h2>
-    <hr>
+<div class="container-fluid mt-4 mb-5">
 
-    <!-- Filter -->
-    <form method="get" class="mb-4 d-flex flex-wrap gap-2 align-items-end">
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
         <div>
-            <label for="outreach" class="form-label fw-bold">Filter by Outreach Event</label>
-            <select name="outreach" id="outreach" class="form-select" style="min-width: 300px;">
-                <option value="">-- All Outreaches --</option>
-                {% for o in outreaches %}
-                    <option value="{{ o.id }}" {% if selected_outreach and o.id == selected_outreach.id %}selected{% endif %}>
-                        {{ o.location }} - {{ o.date }}
-                    </option>
-                {% endfor %}
-            </select>
-        </div>
-        <button type="submit" class="btn btn-primary">Apply</button>
-    </form>
-
-    {% if selected_outreach %}
-    <!-- Outreach Summary -->
-    <div class="card shadow mb-4">
-        <div class="card-header bg-primary text-white">
-            📍 {{ selected_outreach.location }} |
-            📅 {{ selected_outreach.date }} |
-            👥 {{ selected_outreach.team }}
-        </div>
-
-        <div class="card-body">
-            <h5 class="mb-3">👥 Clients Seen</h5>
-
-            {% if patients %}
-                {% for patient in patients %}
-                <!-- Patient Card -->
-                <div class="card mb-4 border">
-                    <div class="card-header bg-light">
-                        <strong>{{ patient.full_name }}</strong>
-                        <span class="badge bg-secondary ms-2">{{ patient.gender }}</span>
-                        <span class="badge bg-info ms-1">DOB: {{ patient.dob }}</span>
-                    </div>
-
-                    <div class="card-body">
-                        <p class="mb-1">
-                            📞 {{ patient.phone }} |
-                            🏘 {{ patient.community }}
-                        </p>
-
-                        <p class="mb-2">
-                            <strong>Allergies:</strong> {{ patient.allergies|default:"None" }} |
-                            <strong>Medical History:</strong> {{ patient.medical_history|default:"None" }}
-                        </p>
-
-                        <!-- Vitals -->
-                        <div class="mb-3">
-                            <h6 class="fw-bold">🩺 Vitals</h6>
-                            <div class="table-responsive">
-                                <table class="table table-sm table-bordered">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>BP</th>
-                                            <th>Temp (°C)</th>
-                                            <th>HR</th>
-                                            <th>SpO₂</th>
-                                            <th>Glucose</th>
-                                            <th>Weight</th>
-                                            <th>Height</th>
-                                            <th>BMI</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% with vitals|dictsortreversed:"date_recorded" as vitals_sorted %}
-                                            {% for v in vitals_sorted %}
-                                                {% if v.patient_id == patient.id %}
-                                                <tr>
-                                                    <td>{{ v.bp_systolic }}/{{ v.bp_diastolic }}</td>
-                                                    <td>{{ v.temp_c }}</td>
-                                                    <td>{{ v.heart_rate }}</td>
-                                                    <td>{{ v.spo2 }}</td>
-                                                    <td>{{ v.glucose }}</td>
-                                                    <td>{{ v.weight }} kg</td>
-                                                    <td>{{ v.height }} cm</td>
-                                                    <td>{{ v.bmi }}</td>
-                                                </tr>
-                                                {% endif %}
-                                            {% empty %}
-                                                <tr>
-                                                    <td colspan="8" class="text-center">No vitals recorded</td>
-                                                </tr>
-                                            {% endfor %}
-                                        {% endwith %}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <!-- Consultations -->
-                        <div>
-                            <h6 class="fw-bold">📋 Consultations</h6>
-                            {% for consult in consultations %}
-                                {% if consult.patient_id == patient.id %}
-                                    <div class="border rounded p-2 mb-2">
-                                        <strong>Diagnosis:</strong> {{ consult.diagnosis }} <br>
-                                        <strong>Notes:</strong> {{ consult.notes }} <br>
-                                        <strong>Referred To:</strong> {{ consult.referred_to|default:"None" }}
-                                    </div>
-                                {% endif %}
-                            {% empty %}
-                                <p>No consultations recorded.</p>
-                            {% endfor %}
-                        </div>
-
-                    </div>
-                </div>
-                {% endfor %}
-            {% else %}
-                <p class="text-muted">No patients found for this outreach.</p>
-            {% endif %}
+            <h2 class="fw-bold mb-1">📊 Detailed Outreach Report</h2>
+            <p class="text-muted mb-0">
+                View outreach activities, patients, vital signs and consultations.
+            </p>
         </div>
     </div>
 
-    {% else %}
-        {% for outreach in outreaches %}
-        <div class="card shadow mb-3">
-            <div class="card-header bg-light">
-                📍 {{ outreach.location }} |
-                📅 {{ outreach.date }} |
-                👥 {{ outreach.team }}
+    <hr>
+
+    <!-- OUTREACH FILTER -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <form method="GET" class="row g-3 align-items-end">
+
+                <div class="col-md-8 col-lg-6">
+                    <label for="outreach" class="form-label fw-bold">
+                        Filter by Outreach Event
+                    </label>
+
+                    <select name="outreach"
+                            id="outreach"
+                            class="form-select">
+
+                        <option value="">-- All Outreaches --</option>
+
+                        {% for o in outreaches %}
+                            <option value="{{ o.id }}"
+                                {% if selected_outreach and o.id == selected_outreach.id %}
+                                    selected
+                                {% endif %}>
+                                {{ o.location }} - {{ o.date }}
+                                {% if o.status %}
+                                    ({{ o.get_status_display }})
+                                {% endif %}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="col-md-auto">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-funnel"></i> Apply Filter
+                    </button>
+
+                    <a href="{% url 'outreach_detailed_report' %}"
+                       class="btn btn-outline-secondary">
+                        Clear Filter
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+
+    {% if selected_outreach %}
+
+        <!-- SELECTED OUTREACH SUMMARY -->
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    📍 {{ selected_outreach.location }}
+                </h5>
             </div>
+
             <div class="card-body">
-                <p class="text-muted">No patients found for this outreach.</p>
+
+                <div class="row g-3">
+
+                    <div class="col-md-3">
+                        <small class="text-muted d-block">Outreach Date</small>
+                        <strong>📅 {{ selected_outreach.date }}</strong>
+                    </div>
+
+                    <div class="col-md-3">
+                        <small class="text-muted d-block">Outreach Status</small>
+
+                        {% if selected_outreach.status == 'completed' %}
+                            <span class="badge bg-success">Completed</span>
+                        {% elif selected_outreach.status == 'archived' %}
+                            <span class="badge bg-secondary">Archived</span>
+                        {% elif selected_outreach.status == 'active' %}
+                            <span class="badge bg-primary">Active</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Planned</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Outreach Team</small>
+                        <strong>👥 {{ selected_outreach.team|default:"Not specified" }}</strong>
+                    </div>
+
+                </div>
+
+                {% if selected_outreach.summary %}
+                    <hr>
+                    <h6 class="fw-bold">Outreach Summary</h6>
+                    <p class="mb-0">{{ selected_outreach.summary }}</p>
+                {% endif %}
+
             </div>
         </div>
+
+
+        <!-- PATIENTS -->
+        <div class="card shadow-sm">
+
+            <div class="card-header bg-light">
+                <h5 class="mb-0">
+                    👥 Patients Seen During This Outreach
+                </h5>
+            </div>
+
+            <div class="card-body">
+
+                {% if patients %}
+
+                    <p class="text-muted">
+                        Total patients: <strong>{{ patients|length }}</strong>
+                    </p>
+
+                    {% for patient in patients %}
+
+                        <div class="card border mb-4">
+
+                            <!-- PATIENT HEADER -->
+                            <div class="card-header bg-light d-flex flex-wrap justify-content-between align-items-center">
+
+                                <div>
+                                    <strong>{{ patient.full_name }}</strong>
+
+                                    <span class="badge bg-secondary ms-2">
+                                        {{ patient.gender }}
+                                    </span>
+
+                                    <span class="badge bg-info text-dark ms-1">
+                                        DOB: {{ patient.dob|date:"d M Y" }}
+                                    </span>
+                                </div>
+
+                                <small class="text-muted">
+                                    Patient ID: {{ patient.id }}
+                                </small>
+
+                            </div>
+
+
+                            <div class="card-body">
+
+                                <!-- PATIENT INFORMATION -->
+                                <div class="row g-3 mb-3">
+
+                                    <div class="col-md-4">
+                                        <small class="text-muted d-block">Phone</small>
+                                        <strong>
+                                            {{ patient.phone|default:"Not provided" }}
+                                        </strong>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <small class="text-muted d-block">Community</small>
+                                        <strong>
+                                            {{ patient.community|default:"Not provided" }}
+                                        </strong>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <small class="text-muted d-block">Date Registered</small>
+                                        <strong>
+                                            {{ patient.date_registered|date:"d M Y, h:i A" }}
+                                        </strong>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <small class="text-muted d-block">Allergies</small>
+                                        <span>
+                                            {{ patient.allergies|default:"None recorded" }}
+                                        </span>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <small class="text-muted d-block">Medical History</small>
+                                        <span>
+                                            {{ patient.medical_history|default:"None recorded" }}
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                                <hr>
+
+
+                                <!-- VITAL SIGNS -->
+                                <div class="mb-4">
+
+                                    <h6 class="fw-bold mb-3">
+                                        🩺 Vital Signs
+                                    </h6>
+
+                                    {% with patient_outreach_vitals=patient.outreach_report_vitals %}
+
+                                        {% if patient_outreach_vitals %}
+
+                                            <div class="table-responsive">
+
+                                                <table class="table table-sm table-bordered table-hover align-middle">
+
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th>Date Recorded</th>
+                                                            <th>BP (mmHg)</th>
+                                                            <th>Temp (°C)</th>
+                                                            <th>Heart Rate</th>
+                                                            <th>SpO₂ (%)</th>
+                                                            <th>Glucose</th>
+                                                            <th>Weight (kg)</th>
+                                                            <th>Height (cm)</th>
+                                                            <th>BMI</th>
+                                                        </tr>
+                                                    </thead>
+
+                                                    <tbody>
+
+                                                        {% for v in patient_outreach_vitals %}
+
+                                                            <tr>
+                                                                <td>
+                                                                    {{ v.date_recorded|date:"d M Y, h:i A" }}
+                                                                </td>
+
+                                                                <td>
+                                                                    {% if v.bp_systolic or v.bp_diastolic %}
+                                                                        {{ v.bp_systolic|default:"-" }}/{{ v.bp_diastolic|default:"-" }}
+                                                                    {% else %}
+                                                                        -
+                                                                    {% endif %}
+                                                                </td>
+
+                                                                <td>{{ v.temp_c|default:"-" }}</td>
+                                                                <td>{{ v.heart_rate|default:"-" }}</td>
+                                                                <td>{{ v.spo2|default:"-" }}</td>
+                                                                <td>{{ v.glucose|default:"-" }}</td>
+                                                                <td>{{ v.weight|default:"-" }}</td>
+                                                                <td>{{ v.height|default:"-" }}</td>
+                                                                <td>{{ v.bmi|default:"-" }}</td>
+                                                            </tr>
+
+                                                        {% endfor %}
+
+                                                    </tbody>
+
+                                                </table>
+
+                                            </div>
+
+                                        {% else %}
+
+                                            <p class="text-muted">
+                                                No vital signs recorded for this patient during this outreach.
+                                            </p>
+
+                                        {% endif %}
+
+                                    {% endwith %}
+
+                                </div>
+
+
+                                <!-- CONSULTATIONS -->
+                                <div>
+
+                                    <h6 class="fw-bold mb-3">
+                                        📋 Consultations
+                                    </h6>
+
+                                    {% with patient_outreach_consultations=patient.outreach_report_consultations %}
+
+                                        {% if patient_outreach_consultations %}
+
+                                            {% for consult in patient_outreach_consultations %}
+
+                                                <div class="border rounded p-3 mb-3">
+
+                                                    <div class="d-flex flex-wrap justify-content-between mb-2">
+                                                        <strong>
+                                                            Consultation #{{ forloop.counter }}
+                                                        </strong>
+
+                                                        <small class="text-muted">
+                                                            {{ consult.created_at|date:"d M Y, h:i A" }}
+                                                        </small>
+                                                    </div>
+
+                                                    <p class="mb-2">
+                                                        <strong>Diagnosis:</strong><br>
+                                                        {{ consult.diagnosis|default:"Not recorded" }}
+                                                    </p>
+
+                                                    <p class="mb-2">
+                                                        <strong>Clinical Notes:</strong><br>
+                                                        {{ consult.notes|default:"Not recorded" }}
+                                                    </p>
+
+                                                    <p class="mb-0">
+                                                        <strong>Referred To:</strong>
+                                                        {{ consult.referred_to|default:"None" }}
+                                                    </p>
+
+                                                </div>
+
+                                            {% endfor %}
+
+                                        {% else %}
+
+                                            <p class="text-muted">
+                                                No consultations recorded for this patient during this outreach.
+                                            </p>
+
+                                        {% endif %}
+
+                                    {% endwith %}
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="alert alert-info mb-0">
+                        No patients have been associated with this outreach yet.
+                    </div>
+
+                {% endif %}
+
+            </div>
+        </div>
+
+
+    {% else %}
+
+        <!-- ALL OUTREACHES -->
+        <h5 class="fw-bold mb-3">
+            📍 All Outreach Events
+        </h5>
+
+        {% for outreach in outreaches %}
+
+            <div class="card shadow-sm mb-3">
+
+                <div class="card-header bg-light d-flex flex-wrap justify-content-between align-items-center">
+
+                    <div>
+                        <strong>{{ outreach.location }}</strong>
+                        <span class="text-muted ms-2">
+                            {{ outreach.date|date:"d M Y" }}
+                        </span>
+                    </div>
+
+                    <div>
+                        {% if outreach.status == 'completed' %}
+                            <span class="badge bg-success">Completed</span>
+                        {% elif outreach.status == 'archived' %}
+                            <span class="badge bg-secondary">Archived</span>
+                        {% elif outreach.status == 'active' %}
+                            <span class="badge bg-primary">Active</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Planned</span>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+                <div class="card-body">
+
+                    <p class="mb-2">
+                        <strong>Team:</strong>
+                        {{ outreach.team|default:"Not specified" }}
+                    </p>
+
+                    <p class="mb-2">
+                        <strong>Summary:</strong>
+                        {{ outreach.summary|default:"No summary available" }}
+                    </p>
+
+                    <p class="mb-0">
+                        <strong>Patients:</strong>
+                        {{ outreach.report_patient_count|default:"0" }}
+                    </p>
+
+                </div>
+
+            </div>
+
         {% empty %}
-            <p>No outreach events found.</p>
+
+            <div class="alert alert-info">
+                No outreach events have been created yet.
+            </div>
+
         {% endfor %}
+
     {% endif %}
+
 </div>
+
 {% endblock %}
